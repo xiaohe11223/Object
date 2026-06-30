@@ -1,0 +1,1 @@
+import{r as t}from"./request-q0mLasIv.js";function u(e){return t({url:"/vehicles/page",method:"get",params:e})}function c(e){return t({url:"/vehicles",method:"post",data:e})}function l(e){return t({url:"/vehicles",method:"put",data:e})}function i(e){return t({url:`/vehicles/${e}`,method:"delete"})}export{c,i as d,u as g,l as u};
