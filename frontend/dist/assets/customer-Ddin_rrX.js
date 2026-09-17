@@ -1,1 +1,0 @@
-import{r as t}from"./request-q0mLasIv.js";function u(e){return t({url:"/customers/page",method:"get",params:e})}function o(e){return t({url:"/customers",method:"post",data:e})}function s(e){return t({url:"/customers",method:"put",data:e})}function m(e){return t({url:`/customers/${e}`,method:"delete"})}export{o as c,m as d,u as g,s as u};
