@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>哈基码 · 哈基币挖矿平台</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="bg-blob"></div>
+
+  <header class="hero">
+    <div class="mascot">🐶</div>
+    <h1>哈基码 · 哈基币挖矿平台</h1>
+    <p class="subtitle">用 64 字符的「哈基码」编码一切文字，靠工作量证明挖出哈基币 🪙</p>
+    <div class="stat-strip" id="stat-strip">
+      <div class="stat"><span class="stat-label">区块高度</span><span class="stat-value" id="s-blocks">—</span></div>
+      <div class="stat"><span class="stat-label">已挖哈基币</span><span class="stat-value" id="s-mined">—</span></div>
+      <div class="stat"><span class="stat-label">当前难度</span><span class="stat-value" id="s-difficulty">—</span></div>
+      <div class="stat"><span class="stat-label">最新哈希</span><span class="stat-value hash-short" id="s-latest" title="">—</span></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="encode" role="tab">🔐 哈基码编码</button>
+      <button class="tab" data-tab="mine" role="tab">⛏️ 挖矿</button>
+      <button class="tab" data-tab="chain" role="tab">📒 区块链账本</button>
+    </nav>
+
+    <!-- 编码 -->
+    <section class="panel active" id="panel-encode">
+      <h2>把文字变成哈基码</h2>
+      <p class="hint">哈基码是一个使用 <strong>64 字符字母表</strong> 的单向编码函数（类似哈希）：输入任意文字（含中文），输出固定长度、不可逆的密文串。改一个字符，结果会完全不同（雪崩效应）。</p>
+
+      <label for="encode-input">原始文字</label>
+      <textarea id="encode-input" rows="4" placeholder="输入要编码的文字，例如：Hello, 哈基米！🐶"></textarea>
+
+      <div class="row">
+        <label for="encode-length">输出长度</label>
+        <select id="encode-length">
+          <option value="16">16 字符</option>
+          <option value="32">32 字符</option>
+          <option value="44">44 字符（约等于 SHA-256 长度）</option>
+          <option value="64" selected>64 字符</option>
+          <option value="128">128 字符</option>
+        </select>
+      </div>
+
+      <button class="btn primary" id="encode-btn">开始编码 🔒</button>
+
+      <div class="result" id="encode-result" hidden>
+        <div class="result-head">
+          <span>哈基码（<span id="encode-out-len"></span> 字符）</span>
+          <button class="btn ghost" id="copy-encode">复制</button>
+        </div>
+        <code class="hashbox" id="encode-out"></code>
+      </div>
+
+      <div class="alphabet-card">
+        <div class="alphabet-title">64 字符字母表</div>
+        <code class="alphabet" id="alphabet">—</code>
+      </div>
+    </section>
+
+    <!-- 挖矿 -->
+    <section class="panel" id="panel-mine">
+      <h2>挖矿（工作量证明）</h2>
+      <p class="hint">
+        规则：不断尝试 nonce，直到 <code>哈基码(内容 + "|" + nonce)</code> 的<b>末尾若干位</b>
+        与「自身」内容的末尾若干位<b>重合</b>，即可获得 <code>10 × 难度</code> 个哈基币。
+        难度每 +1，期望尝试次数 ×64 —— 这就是比特币挖矿的原理。
+      </p>
+
+      <label for="miner-name">矿工昵称</label>
+      <input type="text" id="miner-name" placeholder="例如：哈基矿工" maxlength="40">
+
+      <label for="mine-message">挖矿内容（区块里记录的信息）</label>
+      <input type="text" id="mine-message" placeholder="例如：哈基币第一笔交易" maxlength="500">
+
+      <div class="row">
+        <label for="mine-difficulty">难度（尾部重合位数）</label>
+        <select id="mine-difficulty">
+          <option value="1">难度 1 · 约 64 次尝试</option>
+          <option value="2" selected>难度 2 · 约 4,096 次尝试</option>
+          <option value="3">难度 3 · 约 26 万次尝试</option>
+          <option value="4">难度 4 · 约 1,678 万次尝试（较慢）</option>
+        </select>
+      </div>
+
+      <button class="btn mine" id="mine-btn">开始挖矿 ⛏️</button>
+      <button class="btn ghost" id="reset-btn" title="清空整条链重新开始">重置区块链</button>
+
+      <div class="mining" id="mining-indicator" hidden>
+        <div class="spinner"></div>
+        <span>正在拼命挖矿中…… 请稍候（难度越高越慢）</span>
+      </div>
+
+      <div class="result" id="mine-result" hidden></div>
+    </section>
+
+    <!-- 账本 -->
+    <section class="panel" id="panel-chain">
+      <h2>区块链账本</h2>
+      <div class="split">
+        <div>
+          <h3>🪙 矿工排行榜</h3>
+          <ul class="leaderboard" id="leaderboard"><li class="empty">暂无矿工</li></ul>
+        </div>
+        <div>
+          <h3>🧱 最新区块</h3>
+          <ul class="blocks" id="blocks"><li class="empty">暂无区块</li></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>教学演示项目 · 哈基码非安全哈希，哈基币非真实货币 · 仅供学习娱乐</footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
